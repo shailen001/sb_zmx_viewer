@@ -5,7 +5,8 @@
 sb_zmx_viewer opens sequential `.zmx` and `.zar` lens files and shows the complete prescription, a ray-traced layout
 and the analyses that come up most when a design is reviewed or built: diffraction MTF, RMS wavefront, relative
 illumination, field curvature and distortion, OPD fans, chromatic focal shift, image simulation on a camera sensor, a
-tolerance sensitivity table, the best surface for a filter coating, and best focus.
+tolerance sensitivity table, the best surface for a filter coating, best focus, and a PDF report of the analyses for
+every configuration of a zoom.
 
 It is a viewer, not a design program: it never changes your files. Its numbers have been checked against OpticStudio,
 ray by ray and analysis by analysis, on several hundred real lens designs.
@@ -53,7 +54,7 @@ no OpticStudio and no internet connection are needed. This guide is also availab
      chmod +x sb_zmx_viewer-linux-x86_64
      ./sb_zmx_viewer-linux-x86_64
      ```
-3. **Try the demo:** **File ▸ Open demo ▸ Double Gauss demo** opens a 6-element 50 mm F/2 Double Gauss that ships
+3. **Try the demo:** **File ▸ Open demo ▸ sb_double_gauss demo** opens a 6-element 50 mm F/2 Double Gauss that ships
    with the program.
 4. **Open your own design:** drag a `.zmx` or `.zar` file onto the window, or use **File ▸ Open** (Ctrl+O). On Linux
    you can also give it on the command line: `./sb_zmx_viewer-linux-x86_64 mylens.zmx`. A large design shows its
@@ -67,10 +68,12 @@ no OpticStudio and no internet connection are needed. This guide is also availab
 
 - **Header:** the design's name and title, then the key numbers: EFL, F/#, entrance pupil, field, image size, total
   track, back focal length, lens mass and wavelengths.
-- **Notes bar:** under the header, a one-line summary of anything worth knowing about the file (a missing glass, a
-  surface type that can't be modelled, a field the lens can't reach). Hover over it to read the notes in full.
+- **Notes on this file:** a small box at the right of the Fields row, shown when there is anything worth knowing
+  about the file (a missing glass, a surface type that can't be modelled, a field the lens can't reach, an image
+  surface that isn't at an image, a design that names coatings). Hover over it and the notes open in a panel under it.
 - **Layout:** the lens section with real rays for every field.
 - **Tables:** under the layout, with a divider you can drag.
+- **Appearance:** View ▸ Appearance: light, dark, or follow the desktop (remembered).
 
 ### Layout
 
@@ -86,7 +89,8 @@ no OpticStudio and no internet connection are needed. This guide is also availab
 | Labels | **View ▸ Surface #** and **Lens #** |
 
 Red ticks mark the ray-traced clear apertures. Dashed rays are virtual. Mirrors, fold mirrors, prisms, central
-obscurations and spiders are drawn as they are.
+obscurations and spiders are drawn as they are. Surface apertures and obscurations are drawn as heavy lines
+where they stop light in the section, and a finite object surface is drawn like the image surface.
 
 ### Selecting a lens or an air space
 
@@ -103,7 +107,7 @@ mechanical apertures, material, volume and mass; the **Elements** tab lists the 
 ![A lens selected](screenshots/lens_selected.png)
 
 **3D layout** (**View ▸ 3D layout…**, Ctrl+3, or the **3D** button): shaded, see-through lens solids with rays traced
-in 3D. Drag to rotate (about whatever is in the middle of the view, as in a CAD program), wheel to zoom about the
+in 3D, with the surface apertures, obscurations and a finite object surface drawn as in the 2D layout. Drag to rotate (about whatever is in the middle of the view, as in a CAD program), wheel to zoom about the
 cursor, right-drag to pan, double-click to fit.
 
 ![3D layout](screenshots/layout_3d.png)
@@ -154,13 +158,17 @@ accent colour), double-click the plot, or press Enter in a number box.
 ### MTF (Ctrl+M)
 
 Polychromatic or single-wavelength diffraction MTF (FFT), tangential and sagittal, for every field, with the
-diffraction limit. The line under the plot gives the RMS wavefront error per field. Hover for values.
+diffraction limit. The line under the plot gives the RMS wavefront error per field. Hover for values. The window
+opens at half the design's diffraction cut-off, so a slow lens such as a projector shows its whole curve, and at
+128 × 128 pupil sampling (Auto or up to 1024 × 1024 on request). For an afocal design the MTF is in cycles per
+angle unit.
 
 ![MTF](screenshots/mtf.png)
 
 ### Through-focus MTF (Ctrl+Shift+M)
 
-MTF at one frequency against focus for every field, with a table of each field's peak.
+MTF at one frequency against focus for every field, with a table of each field's peak. For an afocal design the
+focus is in diopters.
 
 ![Through-focus MTF](screenshots/through_focus_mtf.png)
 
@@ -168,14 +176,15 @@ MTF at one frequency against focus for every field, with a table of each field's
 
 Illumination across the field relative to its brightest point, including cos⁴-type fall-off, pupil aberrations and
 vignetting, with a cos⁴ reference curve. Vignetting can follow the file's vignetting factors, its surface apertures,
-or the glass edges only.
+or the glass edges only. The field points are worked out on several CPU cores where that is faster.
 
 ![Relative illumination](screenshots/relative_illumination.png)
 
 ### Field curvature and distortion (Ctrl+D)
 
 Tangential and sagittal focus shift and F-Tan(θ) or F-θ distortion against field, for every wavelength, with the full
-table underneath.
+table underneath. The file's vignetting factors can be applied (off by default, as in OpticStudio). For an afocal
+design the shifts are in diopters.
 
 ![Field curvature and distortion](screenshots/field_curvature_distortion.png)
 
@@ -192,6 +201,28 @@ The paraxial focus at each wavelength relative to the primary wavelength, with t
 
 ![Chromatic focal shift](screenshots/chromatic_focal_shift.png)
 
+### PSF (Ctrl+Shift+P)
+
+The Huygens point spread function of each field the design defines, all on the same scale (one window and one sample
+spacing, each centred on its chief ray, with a scale bar), so you can see their relative size. Choose the window
+width (or Auto), all wavelengths or the primary, √ / linear / log display, and whether each PSF is scaled to its own
+peak or all to the brightest. The mouse wheel zooms all the PSFs together; Ctrl + wheel changes the pictures' size. The
+table lists each field's Strehl ratio and 80 % energy radius. 
+
+**Analysis ▸ Match OpticStudio** (off by default): in a few places OpticStudio works a result out in its own, less
+exact way, and the viewer gives the exact answer. Turn the switch on to get OpticStudio's numbers instead, for a
+number-for-number comparison; each window it changes says so in its title. It covers:
+
+- the Huygens PSF and Strehl ratio in a slow beam with large ray aberrations or on a tilted image (OpticStudio uses
+  plane wavelets with a narrow image grid, a shortened wavelet radius and a cos² factor), and the wavelength weights
+  of a polychromatic PSF;
+- the FFT MTF's frequency grid (OpticStudio's axis is 1 / N short at pupil sampling N, and it interpolates between
+  whole pupil-cell shifts);
+- the exit pupil and OPD fan for a distant object with object-height fields (OpticStudio puts the exit pupil at 1e10);
+- field curvature with the image inside a glass (OpticStudio reduces the distance to air unless the image surface
+  names the glass);
+- distortion where the chief ray crosses the axis (OpticStudio lists the height unsigned).
+
 ### Image simulation (Ctrl+U)
 
 What a camera behind the lens would record: a built-in USAF 1951 chart, or any picture of yours, imaged through the
@@ -205,7 +236,8 @@ offset. **Save image…** saves the result at full resolution.
 ### Sensitivity (Ctrl+T)
 
 A one-click tolerance sensitivity table. Each lens group is decentred and tilted, and each thickness changed, by ±
-the amounts you set; surface form errors (irregularity, Zernike terms) can be added too. Each change is ranked by how
+the amounts you set; surface form errors (power and irregularity in fringes, as OpticStudio's TFRN and TIRR
+tolerances, and Zernike terms) can be added too. Each change is ranked by how
 much it worsens the RMS wavefront, or the MTF at a chosen frequency. The image can be refocused for every change.
 Double-click a row to see that change's MTF.
 
@@ -217,12 +249,18 @@ Finds the best air/glass surface for a dielectric filter coating: the one where 
 the smallest angle in air, over every field, wavelength and (for a zoom) configuration. Click a row to see the worst
 ray on the layout.
 
-### Refocus (Ctrl+F, or the Refocus button on the toolbar)
+### Refocus (Analysis ▸ Refocus…, Ctrl+F; the toolbar's Quick refocus button, Ctrl+Shift+F)
+
+The **Quick refocus** button on the toolbar finds the best focus with the default settings and
+applies it at once, with no window to fill in; the status bar says what changed. **Analysis ▸ Refocus…**
+opens the window below, for other settings, the through-focus curve and **Reset to file focus**.
+
 
 Best focus for the whole field, like OpticStudio's Quick Focus: the change of one air gap that gives the best image
 over every field and wavelength, using the field and wavelength weights in the file.
 
-- **Criterion:** RMS wavefront error, or RMS spot radius (about the spot centroid or the chief ray).
+- **Criterion:** RMS wavefront error, RMS spot radius (about the spot centroid or the chief ray), or the highest
+  MTF at a spatial frequency you choose.
 - **Focus moves:** the last air space, in front of any window, cover glass or filter just before the image, so they
   move with the sensor as in a real focus adjustment; or the gap just before the image, as OpticStudio does.
 - The plot shows the criterion through focus for each field (dashed) and weighted over the field (bold), with the
@@ -233,6 +271,17 @@ over every field and wavelength, using the field and wavelength weights in the f
 ![Refocus](screenshots/refocus.png)
 
 ---
+
+### Report (Analysis ▸ Report…, Ctrl+Shift+R)
+
+Writes a PDF of what you tick: the 2D lens layout and the analyses (MTF, relative illumination, through-focus MTF, field curvature / distortion,
+OPD fan, chromatic focal shift, PSF), each with the settings chosen in its own window. For a multi-configuration
+file you tick the configurations as well: each analysis gets one page with every configuration's plot on it, and
+above each plot its EFL, F/#, entrance pupil diameter, field and image height. Up to six configurations share a
+page, every plot the same size so they compare, and the layouts are drawn at one scale so a zoom's moving groups show.
+The first page lists the first-order values of every configuration.
+
+![A page of a report](screenshots/report.png)
 
 ## Glass catalogs
 
@@ -277,7 +326,7 @@ In order: the folder given with `-g`, then the folder remembered from File ▸ U
 options of the Linux program, such as `--summary`, don't use the remembered folder, so their results don't depend on
 an earlier session; give `-g` there.) Catalogs inside a `.zar`, and `.agf` files dropped on the window, come before all of these.
 
-If a design names a catalog the program doesn't have, the notes bar says so and which catalogs its glasses were taken
+If a design names a catalog the program doesn't have, the notes say so and which catalogs its glasses were taken
 from instead. Copies of a glass in different catalogs can differ slightly, so add the original `.agf` if you have it.
 
 Glass indices follow the system temperature and pressure when the file asks for it, as OpticStudio does.
@@ -287,15 +336,22 @@ Glass indices follow the system temperature and pressure when the file asks for 
 ## What it reads
 
 - `.zmx` lens files (old and new OpticStudio and Zemax versions) and `.zar` archives; units mm, cm, inches and metres.
-- **Surfaces:** standard, even and odd asphere, paraxial (ideal) lens, paraxial XY, tilted, toroidal, Zernike fringe
-  sag, Chebyshev, irregular, grid sag, binary 2 and binary 3 (diffractive), diffraction grating, hologram, gradient
-  index 1 and 9, birefringent in/out.
+- **Surfaces:** standard, even and odd asphere, extended and extended odd asphere, Q-type asphere, biconic and
+  biconic Zernike, polynomial and extended polynomial, superconic, periodic, odd cosine, cubic spline and extended
+  cubic spline, Zernike fringe / standard / annular sag, Chebyshev, irregular, grid sag, tilted, toroidal, paraxial
+  (ideal) lens and paraxial XY, birefringent in/out.
+- **Diffractive surfaces:** every OpticStudio type: binary 1 to 4, diffraction grating, elliptical, toroidal, radial
+  and variable line space gratings, hologram 1 and 2, toroidal hologram, optically fabricated hologram, grid phase,
+  Zernike fringe / standard / annular phase.
+- **Fresnel surfaces:** Fresnel, extended, cylinder and generalized Fresnel.
+- **Gradient index:** gradient 1, 2, 3, 4, 5, 7, 9, 10 and 12, and grid gradient.
 - **Geometry:** mirrors, coordinate breaks, tilted and decentred surfaces, fold mirrors, prisms, off-axis and
   two-mirror telescopes with obscurations and spiders, tilted object and image planes.
-- **Apertures:** floating, circular, obscuration, rectangular, elliptical, spider and user-defined.
+- **Apertures:** floating, circular, rectangular and elliptical apertures and obscurations, spider, and user-defined
+  apertures and obscurations, each with its decentre.
 - **System:** entrance pupil diameter, image-space F/#, working F/#, float by stop size, object-space NA and cone
-  angle; ray aiming; vignetting factors; solves and pickups; multi-configuration operands (zooms, focus positions,
-  temperature).
+  angle; afocal image space; the method to compute F/# (paraxial, or by the exit pupil); ray aiming; vignetting
+  factors; solves and pickups; multi-configuration operands (zooms, focus positions, temperature).
 - **Non-sequential components inside a sequential design** (polygon-object prisms) are traced.
 - **Non-sequential designs** open as a drawing only.
 
@@ -315,6 +371,7 @@ The Linux program also works without its window, printing results to the termina
 ./sb_zmx_viewer-linux-x86_64 --sens mylens.zmx                    # sensitivity table
 ./sb_zmx_viewer-linux-x86_64 --filter mylens.zmx                  # filter surface ranking
 ./sb_zmx_viewer-linux-x86_64 --image-sim mylens.zmx --sim-out sim.png
+./sb_zmx_viewer-linux-x86_64 --report report.pdf mylens.zmx       # the report, every configuration
 ./sb_zmx_viewer-linux-x86_64 --help                               # every option
 ```
 
@@ -327,6 +384,19 @@ The Linux program also works without its window, printing results to the termina
 
 - **Not modelled:** user-defined (DLL) surfaces and encrypted black boxes (rays are drawn up to them and the analyses
   are turned off; the notes say so), and non-sequential objects other than polygon prisms.
+- **Surface types not supported yet** (the notes say so when a file uses one, and the results for
+  that design are then not OpticStudio's): ABCD, alternate even and odd, atmospheric, conjugate, freeform
+  (TrueFreeForm), gradient 6, GRADIUM, Jones matrix, lenslet array, off-axis conic freeform, Q-type freeform, radial
+  and toroidal NURBS, retro reflect, slide, zone plate.
+- **Supported in part:** for holograms and gratings with a carrier the focal length, F/# and chromatic focal shift
+  are not the numbers OpticStudio lists; gradient 5, 10 and 12 and the grid gradient use one index profile at every
+  wavelength, and their focal length can differ from OpticStudio's by up to 0.1 %; aspheres with odd terms at the
+  vertex (a cone on the axis) trace correctly but their distortion and exit pupil can differ.
+- **Coatings and polarization** are not applied: no transmission, phase or reflection losses. Relative illumination,
+  MTF and PSF are for an uncoated, lossless lens.
+- **Not calculated:** physical optics propagation, fibre coupling, optimization and merit functions, and tolerancing
+  as OpticStudio does it (the sensitivity table is the viewer's own).
+- **Not read:** OpticStudio's session files (the analysis windows saved with a design) and `.IMA` image files.
 - **Temperature configurations:** thermally scaled radii and thicknesses (thermal pickups) are worked out again as
   OpticStudio does when it loads the file; a few air spaces still differ from OpticStudio's by up to about ten
   micrometres, and thermally scaled aspheric terms are taken as stored in the file.
