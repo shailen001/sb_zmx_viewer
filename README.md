@@ -4,7 +4,8 @@
 
 sb_zmx_viewer opens sequential `.zmx` and `.zar` lens files and shows the complete prescription, a ray-traced layout
 and the analyses that come up most when a design is reviewed or built: diffraction MTF, RMS wavefront, relative
-illumination, field curvature and distortion, OPD fans, chromatic focal shift, image simulation on a camera sensor, a
+illumination, field curvature and distortion, OPD fans, chromatic focal shift, the PSF and spot diagram of every
+field, image simulation on a camera sensor, a
 tolerance sensitivity table, the best surface for a filter coating, best focus, and a PDF report of the analyses for
 every configuration of a zoom.
 
@@ -207,7 +208,31 @@ The Huygens point spread function of each field the design defines, all on the s
 spacing, each centred on its chief ray, with a scale bar), so you can see their relative size. Choose the window
 width (or Auto), all wavelengths or the primary, √ / linear / log display, and whether each PSF is scaled to its own
 peak or all to the brightest. The mouse wheel zooms all the PSFs together; Ctrl + wheel changes the pictures' size. The
-table lists each field's Strehl ratio and 80 % energy radius. 
+table lists each field's Strehl ratio and 80 % energy radius. In a narrow window the pictures wrap onto further rows.
+
+![PSF](screenshots/psf.png)
+
+### Through-focus PSF
+
+The PSF of one field at several focus positions (5 at first, up to 10), side by side on one scale. The focus range is
+automatic or typed in, and the gap that changes is chosen as in the through-focus MTF. Each picture is centred on the
+chief ray at that focus, with its Strehl ratio and 80 % energy radius.
+
+![Through-focus PSF](screenshots/through_focus_psf.png)
+
+### Spot diagram (Ctrl+Shift+D)
+
+Where the rays of each field land on the image surface, all on the same scale and each centred on its chief ray (or,
+with **Centre**, on its centroid), a colour per wavelength, with a scale bar. The rays are a hexapolar pattern over the
+pupil; **Ray density** is its number of rings, as in OpticStudio. **Rays** chooses between each field's vignetting
+factors (OpticStudio's spot diagram) and the surface apertures and clear semi-diameters (as the relative
+illumination). The **Airy disc** of each field is drawn for size, **Marker** sets the size of the dots, and **Window**
+the width shown (or Auto). The mouse wheel zooms all the spots together; Ctrl + wheel changes the pictures' size. The
+table lists each field's RMS and GEO radius, its x and y sizes, centroid, Airy radii and how many rays got through. An
+afocal design's spots are in angle. With every wavelength at the same weight and a uniform pupil the numbers are
+OpticStudio's to its last digit.
+
+![Spot diagram](screenshots/spot_diagram.png)
 
 **Analysis ▸ Match OpticStudio** (off by default): in a few places OpticStudio works a result out in its own, less
 exact way, and the viewer gives the exact answer. Turn the switch on to get OpticStudio's numbers instead, for a
@@ -216,6 +241,9 @@ number-for-number comparison; each window it changes says so in its title. It co
 - the Huygens PSF and Strehl ratio in a slow beam with large ray aberrations or on a tilted image (OpticStudio uses
   plane wavelets with a narrow image grid, a shortened wavelet radius and a cos² factor), and the wavelength weights
   of a polychromatic PSF;
+- the spot diagram's rays: at a wavelength of lower weight OpticStudio traces a thinner pattern (rings spaced
+  1 / √weight wider, so that wavelength's spot and the GEO radius shrink with its weight), and for an apodised pupil
+  it moves the rings; the viewer traces the full pattern and weights the rays;
 - the FFT MTF's frequency grid (OpticStudio's axis is 1 / N short at pupil sampling N, and it interpolates between
   whole pupil-cell shifts);
 - the exit pupil and OPD fan for a distant object with object-height fields (OpticStudio puts the exit pupil at 1e10);
@@ -275,7 +303,7 @@ over every field and wavelength, using the field and wavelength weights in the f
 ### Report (Analysis ▸ Report…, Ctrl+Shift+R)
 
 Writes a PDF of what you tick: the 2D lens layout and the analyses (MTF, relative illumination, through-focus MTF, field curvature / distortion,
-OPD fan, chromatic focal shift, PSF), each with the settings chosen in its own window. For a multi-configuration
+OPD fan, chromatic focal shift, PSF, spot diagram), each with the settings chosen in its own window. For a multi-configuration
 file you tick the configurations as well: each analysis gets one page with every configuration's plot on it, and
 above each plot its EFL, F/#, entrance pupil diameter, field and image height. Up to six configurations share a
 page, every plot the same size so they compare, and the layouts are drawn at one scale so a zoom's moving groups show.
