@@ -136,8 +136,12 @@ semi-diameters and diameters.
 Double-click a radius, thickness, material, aperture or conic in **Lens data**, type a new value and press Enter.
 This is useful to see how a lens performs when built to its measured values. The layout, tables and every analysis
 update straight away. Edited values are shown in bold, and **File ▸ Revert lens edits** puts them all back. Edits
-last for the session only. An analysis window still calculating for the old lens stops and starts again. The file on
-disk is never changed.
+last for the session only. An analysis window still calculating for the old lens stops and starts again. The file
+that was opened is never changed.
+
+To keep an edited or refocused design, use **File ▸ Save edited design as… (Ctrl+Shift+S)**. It always asks for a
+new name and refuses the file that was opened. Only the changed values are written into a copy of the opened file's
+text, and the result is read back and compared with the lens shown before it is saved.
 
 ### Zooms and other multi-configuration designs
 
@@ -158,11 +162,19 @@ Each analysis calculates when its window opens, and again whenever the design ch
 configuration, a refocus, a lens edit). If you change one of the window's own settings, press **Update** (it turns
 to the accent colour), double-click the plot, or press Enter in a number box.
 
+Each analysis window's title names the design's file (and the configuration, where there are several), so the
+windows of several viewers open at once can be told apart.
+
+**Defaults**, beside the run button of every analysis window, keeps that window's settings from one run of the
+program to the next. **Save these settings as the defaults** stores the window as it is shown (the MTF's frequency
+range, sampling, what is drawn), and it then opens that way every time. **Back to the program's defaults** forgets
+them.
+
 ### MTF (Ctrl+M)
 
 Diffraction MTF (FFT), polychromatic or single wavelength, tangential and sagittal for every field, with the
 diffraction limit. The line under the plot gives the RMS wavefront error per field. Hover over a curve for values.
-The window opens at half the design's diffraction cut-off, so a slow lens such as a projector shows its whole curve.
+The window opens at a quarter of the design's diffraction cut-off, so a slow lens such as a projector shows its whole curve.
 Pupil sampling starts at 128 × 128, with Auto or up to 1024 × 1024 if you need it. For an afocal design the MTF is in
 cycles per angle unit.
 
@@ -293,6 +305,12 @@ change.
 Finds the best air/glass surface for a dielectric filter coating. This is the surface where the steepest ray meets
 the surface at the smallest angle in air, over every field, wavelength and (for a zoom) configuration. Click a row to
 see the worst ray on the layout.
+
+![Filter surface](screenshots/filter_surface.png)
+
+The main window then shows the picked surface's worst ray as a dashed line, with its angle:
+
+![The worst ray of the picked surface on the layout](screenshots/filter_surface_layout.png)
 
 ### Refocus (Ctrl+F) and Quick refocus (Ctrl+Shift+F)
 
